@@ -8,6 +8,16 @@ You can also think of it as an extended version of "task bar".
 * Open file/folder location
 * Open website
 
+Three programs share one configuration file (`%AppData%\Launcher\Configurations.yaml`):
+
+| Program | |
+| --- | --- |
+| `lc` (Launcher) | The command line: `lc <Name> [<Arguments>...]`. |
+| `LauncherGUI` (Launcher GUI) | A window to search, preview, launch and edit the same entries, with thumbnails. See [LauncherGUI/README.md](LauncherGUI/README.md). |
+| `BigWhiteDot` | A floating dot whose menu lists the entries. |
+
+On Windows, the Methodox Installer for all three is built by Parcel NExT's `Automation/Launcher/BuildLauncherInstaller.ps1`: it installs them per user, puts `lc` on PATH and adds Start menu shortcuts.
+
 ## Setup
 
 You need to make sure you have default text editor for .yaml file, otherwise you might encounter "Application Not Found" error on Windows.
@@ -19,8 +29,8 @@ Setup:
 
 - [ ] Support comments on link items (not urgent).
 - [ ] Support in-place arguments on link items (aka. so we don't always need to take from CLI use) (not urgent); This is non-trivial architectural change and may complicate code.
-- [ ] (CLI, GUI) Add simple `--interactive/-i` mode which allows picking targets interactively. Occassionally useful when we are lazy. It should be a TUI-like interface.
-- [ ] Add unit test to test parsing of various file paths
+- [ ] (CLI) Add simple `--interactive/-i` mode which allows picking targets interactively. Occassionally useful when we are lazy. It should be a TUI-like interface. (The GUI side is Launcher GUI: type to filter, Enter to launch.)
+- [x] Add unit test to test parsing of various file paths
 
 Publication:
 
@@ -45,6 +55,7 @@ The versioning applies to both BWD and Launcher program.
 * v0.1.8: (BWD) Hide from Alt+Tab on Windows; Fix background.
 * v0.1.9: Use a default working directory when launching exe directly.
 * v0.2.0: Upgrade to .Net 10.
+* v0.3.0: Add Launcher GUI (search, thumbnails and previews, editing that keeps the file's comments and order, drag and drop); `lc --create` updates an existing entry instead of appending a second one, and `lc --gui` opens Launcher GUI; a line that is not "name: target" or a name defined twice is reported instead of stopping `lc`, and the first definition is used; a quoted target loses only its own pair of quotes, so a command's last quoted argument keeps its closing quote; (BWD) double-click and "Manage shortcuts" open Launcher GUI when it is installed beside it.
 
 ## Dated Notes
 

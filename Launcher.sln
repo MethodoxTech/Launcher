@@ -22,6 +22,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParcelNExT.Windows.Helpers"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Divooka.Core", "..\..\Parcel.NExT\CoreEngines\Divooka.Core\Divooka.Core.csproj", "{44C516FC-3A75-895F-9B80-5E1D8290572D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LauncherGUI", "LauncherGUI\LauncherGUI.csproj", "{6F71F18A-1BAB-4009-824B-2E5DEE8C359E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LauncherGUITests", "UnitTests\LauncherGUITests\LauncherGUITests.csproj", "{DCE05707-9605-4F6A-87D9-35410AE2E25A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -52,6 +56,14 @@ Global
 		{44C516FC-3A75-895F-9B80-5E1D8290572D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{44C516FC-3A75-895F-9B80-5E1D8290572D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{44C516FC-3A75-895F-9B80-5E1D8290572D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6F71F18A-1BAB-4009-824B-2E5DEE8C359E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6F71F18A-1BAB-4009-824B-2E5DEE8C359E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6F71F18A-1BAB-4009-824B-2E5DEE8C359E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6F71F18A-1BAB-4009-824B-2E5DEE8C359E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DCE05707-9605-4F6A-87D9-35410AE2E25A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DCE05707-9605-4F6A-87D9-35410AE2E25A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DCE05707-9605-4F6A-87D9-35410AE2E25A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DCE05707-9605-4F6A-87D9-35410AE2E25A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

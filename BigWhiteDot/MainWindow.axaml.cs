@@ -132,10 +132,9 @@ namespace BigWhiteDot
             }
         }
         private void Border_DoubleTapped(object? sender, Avalonia.Input.TappedEventArgs e)
-        {
-            // Launch edit
-            LauncherCore.ConfigurationPath.OpenWithDefaultProgram(null);
-        }
+            => ManageShortcuts();
+        private void ManageMenuItem_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+            => ManageShortcuts();
         private void HideMenuItem_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
             => Hide();
         private void ExitMenuItem_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -334,6 +333,15 @@ namespace BigWhiteDot
         #endregion
 
         #region Helpers
+        /// <summary>Open Launcher GUI when it is installed beside this program, and the configuration file in a text editor otherwise.</summary>
+        private static void ManageShortcuts()
+        {
+            string? gui = LauncherCore.FindSiblingProgram("LauncherGUI");
+            if (gui != null)
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(gui) { UseShellExecute = false });
+            else
+                LauncherCore.ConfigurationPath.OpenWithDefaultProgram(null!);
+        }
         private static MenuItem MakeItem(string header, Action onClick, Control? icon = null)
         {
             MenuItem mi = new() { Header = header };
