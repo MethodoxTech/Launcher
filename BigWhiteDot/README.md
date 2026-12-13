@@ -2,7 +2,7 @@
 
 Works like IOS white dot.
 
-Same config as `lc`.
+Same config as `lc`. Double-click the dot, or choose Manage shortcuts, to open Launcher GUI when it is installed beside it (the text editor otherwise).
 
 ## TODO
 

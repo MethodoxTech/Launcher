@@ -19,7 +19,8 @@ namespace Launcher
                       lc --help: Print help
                       lc --dir: Open configuration folder
                       lc --edit: Edit configuration with default editor
-                      lc --create: Create or update existing entries (partially implemented)
+                      lc --create <Name> <Path>: Create an entry, or update the existing one of that name
+                      lc --gui: Open Launcher GUI to browse, preview and edit entries
                       lc --list: List names
                       lc --search <keywords>: Search names/locations containing keywords
                       lc <Name> [<Arguments>...]: Open shortcut
@@ -30,7 +31,14 @@ namespace Launcher
                     """.TrimEnd());
             }
             else if (args.First().ToLower() == "--create" || args.First().ToLower() == "-c")
-                File.AppendAllText(LauncherCore.ConfigurationPath, $"\n{args[1]}: {args[2]}");
+            {
+                if (args.Length != 3)
+                    Console.WriteLine("Invalid number of arguments.");
+                else
+                    CreateOrUpdate(args[1], args[2]);
+            }
+            else if (args.First().ToLower() == "--gui" || args.First().ToLower() == "-g")
+                OpenGui();
             else if (args.First().ToLower() == "--edit" || args.First().ToLower() == "-e")
                 LauncherCore.ConfigurationPath.OpenWithDefaultProgram(null);
             else if (args.First().ToLower() == "--dir" || args.First().ToLower() == "-d")
@@ -62,13 +70,49 @@ namespace Launcher
                 }
             }
             else if (args.First().ToLower() == "--list" || args.First().ToLower() == "-l")
-                LauncherCore.PrintAsTable(LauncherCore.ReadConfigurations().Values);
+            {
+                ConfigurationDocument document = LauncherCore.ReadDocument();
+                LauncherCore.PrintAsTable(document.ToDictionary().Values);
+                foreach (ConfigurationProblem problem in document.Problems())
+                    Console.Error.WriteLine($"Warning: {problem.Message}");
+            }
             else if (args.First().ToLower() == "--open" || args.First().ToLower() == "-o")
                 LauncherCore.Launch(args[1], args.Skip(2).ToArray(), true);
             else if (args.First().ToLower().StartsWith("--") || args.First().ToLower().StartsWith("-"))
                 Console.WriteLine($"Invalid argument: {args.First()}");
             else
                 LauncherCore.Launch(args.First(), args.Skip(1).ToArray(), false);
+        }
+        #endregion
+
+        #region Commands
+        private static void CreateOrUpdate(string name, string target)
+        {
+            string problem = ConfigurationDocument.ValidateName(name) ?? ConfigurationDocument.ValidateTarget(target);
+            if (problem != null)
+            {
+                Console.WriteLine(problem);
+                return;
+            }
+
+            ConfigurationDocument document = LauncherCore.ReadDocument();
+            ConfigurationLine existing = document.FindEntry(name);
+            if (existing == null)
+                document.Add(name, target);
+            else
+                document.Update(existing, name, target);
+            document.Save(LauncherCore.ConfigurationPath);
+            Console.WriteLine(existing == null ? $"Created {name}." : $"Updated {name}.");
+        }
+        private static void OpenGui()
+        {
+            string gui = LauncherCore.FindSiblingProgram("LauncherGUI");
+            if (gui == null)
+            {
+                Console.WriteLine("Launcher GUI is not installed beside lc.");
+                return;
+            }
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(gui) { UseShellExecute = false });
         }
         #endregion
     }

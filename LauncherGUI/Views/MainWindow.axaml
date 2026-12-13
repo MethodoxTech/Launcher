@@ -1,0 +1,263 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:LauncherGUI.ViewModels"
+        x:Class="LauncherGUI.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Launcher" Width="1100" Height="700" MinWidth="760" MinHeight="480"
+        Icon="/Assets/Icon.ico" WindowStartupLocation="CenterScreen"
+        DragDrop.AllowDrop="True">
+    <Window.Styles>
+        <Style Selector="TextBlock.dim">
+            <Setter Property="Opacity" Value="0.62"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Opacity" Value="0.7"/>
+            <Setter Property="Margin" Value="0,10,0,4"/>
+        </Style>
+        <Style Selector="TextBlock.error">
+            <Setter Property="Foreground" Value="#D9534F"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="TextBlock.warning">
+            <Setter Property="Foreground" Value="#C98A1B"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="TextBlock.missing">
+            <Setter Property="Foreground" Value="#D9534F"/>
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <Style Selector="Path.icon">
+            <Setter Property="Stroke" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+            <Setter Property="StrokeThickness" Value="1.5"/>
+            <Setter Property="StrokeLineCap" Value="Round"/>
+            <Setter Property="StrokeJoin" Value="Round"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="Width" Value="14"/>
+            <Setter Property="Height" Value="14"/>
+        </Style>
+        <Style Selector="Button.quiet">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="8,4"/>
+        </Style>
+        <Style Selector="Button.quiet:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.quiet:disabled">
+            <Setter Property="Opacity" Value="0.35"/>
+        </Style>
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Opacity" Value="0.7"/>
+        </Style>
+        <Style Selector="ListBox.tiles ListBoxItem">
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="CornerRadius" Value="6"/>
+        </Style>
+        <Style Selector="ListBox.list ListBoxItem">
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+    </Window.Styles>
+
+    <Window.Resources>
+        <DataTemplate x:Key="ListTemplate" x:DataType="vm:EntryViewModel">
+            <Grid ColumnDefinitions="44,*,Auto" Height="46" Background="Transparent" ToolTip.Tip="{Binding Problem}">
+                <Panel Width="36" Height="36" VerticalAlignment="Center">
+                    <Path Data="{Binding Glyph}" Stroke="{Binding GlyphBrush}" StrokeThickness="1.6" StrokeJoin="Round" StrokeLineCap="Round"
+                          Stretch="Uniform" Width="26" Height="26" IsVisible="{Binding !HasThumbnail}"/>
+                    <Image Source="{Binding Thumbnail}" Stretch="Uniform" IsVisible="{Binding HasThumbnail}"/>
+                </Panel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,8,0">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Target}" Classes="dim" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Path Data="M12,3 L22,20.5 L2,20.5 Z M12,9.5 L12,14.5 M12,17 L12,18" Stroke="#D9534F" StrokeThickness="1.6"
+                          Stretch="Uniform" Width="14" Height="14" IsVisible="{Binding HasProblem}"/>
+                    <TextBlock Text="{Binding KindLabel}" Classes="dim" Classes.missing="{Binding IsMissing}" FontSize="12"/>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="TileTemplate" x:DataType="vm:EntryViewModel">
+            <StackPanel Width="148" Spacing="2" ToolTip.Tip="{Binding Target}">
+                <Border Height="104" CornerRadius="6" Background="#12808080" ClipToBounds="True">
+                    <Panel>
+                        <Path Data="{Binding Glyph}" Stroke="{Binding GlyphBrush}" StrokeThickness="1.6" StrokeJoin="Round" StrokeLineCap="Round"
+                              Stretch="Uniform" Width="44" Height="44" IsVisible="{Binding !HasThumbnail}"/>
+                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="4" IsVisible="{Binding HasThumbnail}"/>
+                        <Path Data="M12,3 L22,20.5 L2,20.5 Z M12,9.5 L12,14.5 M12,17 L12,18" Stroke="#D9534F" StrokeThickness="1.6"
+                              Stretch="Uniform" Width="14" Height="14" Margin="6" HorizontalAlignment="Right" VerticalAlignment="Top"
+                              IsVisible="{Binding HasProblem}" ToolTip.Tip="{Binding Problem}"/>
+                    </Panel>
+                </Border>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                <TextBlock Text="{Binding KindLabel}" Classes="dim" Classes.missing="{Binding IsMissing}" FontSize="11" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Panel>
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+            <!-- Toolbar -->
+            <DockPanel Grid.Row="0" Margin="12,10,12,10">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" Margin="8,0,0,0">
+                    <ToggleButton x:Name="ListViewButton" IsChecked="{Binding IsList}" ToolTip.Tip="List" Padding="9,8">
+                        <Path Classes="icon" Data="M3,5 L21,5 M3,12 L21,12 M3,19 L21,19"/>
+                    </ToggleButton>
+                    <ToggleButton x:Name="TileViewButton" IsChecked="{Binding IsTiles}" ToolTip.Tip="Thumbnails" Padding="9,8">
+                        <Path Classes="icon" Data="M3,3 L10,3 L10,10 L3,10 Z M14,3 L21,3 L21,10 L14,10 Z M3,14 L10,14 L10,21 L3,21 Z M14,14 L21,14 L21,21 L14,21 Z"/>
+                    </ToggleButton>
+                    <Button x:Name="MoreButton" ToolTip.Tip="More" Padding="9,8">
+                        <TextBlock Text="•••" FontSize="9" Width="14" Height="14" TextAlignment="Center" Padding="0,2,0,0"/>
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuItem Header="Edit file in text editor" Click="OpenInEditor_Click" ToolTip.Tip="lc --edit"/>
+                                <MenuItem Header="Open configuration folder" Click="OpenFolder_Click" ToolTip.Tip="lc --dir"/>
+                                <MenuItem Header="Reload" InputGesture="F5" Click="Reload_Click"/>
+                                <Separator/>
+                                <MenuItem Header="Web previews" ToggleType="CheckBox" IsChecked="{Binding WebPreviews}"
+                                          ToolTip.Tip="Fetch websites' titles and pictures for their previews"/>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+                <Button DockPanel.Dock="Left" Classes="accent" Click="New_Click" ToolTip.Tip="New shortcut (Ctrl+N)" Padding="12,6">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Path Classes="icon" Data="M12,4 L12,20 M4,12 L20,12" Stroke="White" Width="11" Height="11" StrokeThickness="2"/>
+                        <TextBlock Text="New"/>
+                    </StackPanel>
+                </Button>
+                <TextBox x:Name="SearchBox" Margin="8,0,0,0" Watermark="Search" Text="{Binding SearchText}" VerticalContentAlignment="Center"
+                         ToolTip.Tip="Filter by name or target, as lc --search does; regular expressions work. Enter launches the selected match. (Ctrl+F)"/>
+            </DockPanel>
+
+            <!-- Problems in the file -->
+            <Border Grid.Row="1" IsVisible="{Binding HasProblems}" Background="#26D9534F" CornerRadius="6" Padding="12,6" Margin="12,0,12,10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Open in editor" Click="OpenInEditor_Click" Classes="quiet"/>
+                    <TextBlock Text="{Binding ProblemSummary}" ToolTip.Tip="{Binding ProblemDetails}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+            </Border>
+
+            <!-- Shortcuts and details -->
+            <Grid Grid.Row="2" ColumnDefinitions="*,6,400" Margin="12,0,12,0">
+                <Panel Grid.Column="0">
+                    <ListBox x:Name="EntryList" Classes="list" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}"
+                             Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+                    <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                        <TextBlock Text="No shortcuts yet" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Drop files, folders or links here" Classes="dim" HorizontalAlignment="Center"/>
+                        <Button Content="New shortcut" Click="New_Click" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock IsVisible="{Binding NoMatches}" Text="No matches" Classes="dim" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Panel>
+                <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent"/>
+
+                <Border Grid.Column="2" Background="#0C808080" CornerRadius="8">
+                    <Panel>
+                        <TextBlock IsVisible="{Binding ShowsSelectHint}" Text="Select a shortcut" Classes="dim" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <ScrollViewer IsVisible="{Binding HasDraft}" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="16,14,16,16" Spacing="4">
+                                <TextBlock Text="{Binding DraftHeading}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <Border x:Name="PreviewFrame" Height="220" Margin="0,8,0,0" CornerRadius="6" Background="#14808080" ClipToBounds="True">
+                                    <ContentControl x:Name="PreviewHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+                                </Border>
+                                <TextBlock x:Name="PreviewCaption" Classes="dim" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,6"/>
+
+                                <TextBox x:Name="ArgumentsBox" Watermark="Arguments" Text="{Binding Arguments}" IsVisible="{Binding ShowsArguments}" Margin="0,2,0,4"
+                                         ToolTip.Tip="Passed to the program, as with lc name arguments; Enter launches"/>
+                                <WrapPanel Margin="0,2,0,0">
+                                    <Button Classes="accent" Content="Launch" Click="Launch_Click" IsEnabled="{Binding CanLaunch}" Padding="18,6" Margin="0,0,6,0"
+                                            ToolTip.Tip="{Binding LaunchTip}"/>
+                                    <Button Classes="quiet" Content="Open" Click="Open_Click" IsVisible="{Binding CanOpen}"
+                                            ToolTip.Tip="Open with the default program, as lc --open does"/>
+                                    <Button Classes="quiet" Content="Show in folder" Click="ShowInFolder_Click" IsVisible="{Binding CanShowInFolder}"/>
+                                    <Button Classes="quiet" Content="Copy target" Click="CopyTarget_Click" IsEnabled="{Binding CanLaunch}"
+                                            ToolTip.Tip="Copy the target, as lc --print prints it"/>
+                                </WrapPanel>
+
+                                <Border IsVisible="{Binding HasOutput}" Margin="0,6,0,0">
+                                    <StackPanel Spacing="4">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Classes="link" Content="Clear" Click="ClearOutput_Click"/>
+                                            <TextBlock Text="Output" Classes="label" Margin="0"/>
+                                        </DockPanel>
+                                        <TextBox x:Name="OutputBox" Text="{Binding Output}" IsReadOnly="True" Height="150" TextWrapping="NoWrap" AcceptsReturn="True"
+                                                 FontFamily="Cascadia Mono,Consolas,Menlo,DejaVu Sans Mono,monospace" FontSize="11.5"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Separator Margin="0,10,0,0"/>
+
+                                <TextBlock Text="Name" Classes="label"/>
+                                <TextBox x:Name="NameBox" Text="{Binding DraftName}" ToolTip.Tip="What you type after lc"/>
+                                <TextBlock Text="{Binding NameError}" Classes="error" IsVisible="{Binding HasNameError}"/>
+                                <TextBlock Text="Has spaces: quote it in a terminal" Classes="dim" FontSize="12" IsVisible="{Binding HasSpaceInName}"/>
+
+                                <DockPanel Margin="0,10,0,4">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12">
+                                        <RadioButton Content="Path or address" IsChecked="{Binding DraftIsPath}"/>
+                                        <RadioButton Content="Command" IsChecked="{Binding DraftIsCommand}"
+                                                     ToolTip.Tip="Run a program with its arguments, written as ! in the file"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Target" Classes="label" Margin="0" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <TextBox x:Name="TargetBox" Text="{Binding DraftText}" TextWrapping="Wrap"/>
+                                    <Button Grid.Column="1" Content="File" Click="BrowseFile_Click" IsVisible="{Binding DraftIsPath}" Margin="6,0,0,0" ToolTip.Tip="Choose a file"/>
+                                    <Button Grid.Column="2" Content="Folder" Click="BrowseFolder_Click" IsVisible="{Binding DraftIsPath}" Margin="4,0,0,0" ToolTip.Tip="Choose a folder"/>
+                                </Grid>
+                                <CheckBox Content="Show output" IsChecked="{Binding DraftShowOutput}" IsVisible="{Binding DraftIsCommand}"
+                                          ToolTip.Tip="Show what the command prints, written as !? in the file"/>
+                                <TextBlock Text="{Binding TargetError}" Classes="error" IsVisible="{Binding HasTargetError}"/>
+                                <TextBlock Text="{Binding TargetWarning}" Classes="warning" IsVisible="{Binding HasWarning}"/>
+
+                                <DockPanel Margin="0,14,0,0">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" IsVisible="{Binding !IsNew}">
+                                        <Button Classes="quiet" Click="MoveUp_Click" IsEnabled="{Binding CanMoveUp}" ToolTip.Tip="Move up">
+                                            <Path Classes="icon" Data="M6,15 L12,9 L18,15"/>
+                                        </Button>
+                                        <Button Classes="quiet" Click="MoveDown_Click" IsEnabled="{Binding CanMoveDown}" ToolTip.Tip="Move down">
+                                            <Path Classes="icon" Data="M6,9 L12,15 L18,9"/>
+                                        </Button>
+                                        <Button Classes="quiet" Click="Duplicate_Click" ToolTip.Tip="Duplicate">
+                                            <Path Classes="icon" Data="M8,8 L20,8 L20,20 L8,20 Z M16,8 L16,4 L4,4 L4,16 L8,16"/>
+                                        </Button>
+                                        <Button Classes="quiet" Click="Delete_Click" ToolTip.Tip="Delete (Del)">
+                                            <Path Classes="icon" Data="M4,7 L20,7 M9,7 L9,4 L15,4 L15,7 M6,7 L7,20 L17,20 L18,7 M10,11 L10,16 M14,11 L14,16" Stroke="#D9534F"/>
+                                        </Button>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsDirty}">
+                                        <Button Content="Save" Classes.accent="{Binding IsDirty}" Click="Save_Click" IsEnabled="{Binding CanSave}" Padding="16,6" ToolTip.Tip="Ctrl+S"/>
+                                        <Button Content="Revert" Click="Revert_Click"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Panel>
+                </Border>
+            </Grid>
+
+            <!-- Status -->
+            <DockPanel Grid.Row="3" Margin="12,6,12,8">
+                <Button DockPanel.Dock="Right" Classes="link" Content="{Binding ConfigurationPath}" Click="OpenFolder_Click" ToolTip.Tip="Open the configuration folder, as lc --dir does"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding CountLabel}" Classes="dim" FontSize="12" VerticalAlignment="Center" Margin="12,0"/>
+                <TextBlock Text="{Binding Status}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Grid>
+
+        <!-- Shown while something is dragged over the window -->
+        <Border x:Name="DropOverlay" IsVisible="False" Background="#C0202836" IsHitTestVisible="False">
+            <Border BorderBrush="#7FA8FF" BorderThickness="2" CornerRadius="12" Margin="24" Background="Transparent">
+                <TextBlock Text="Drop to add" FontSize="22" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+        </Border>
+    </Panel>
+</Window>
