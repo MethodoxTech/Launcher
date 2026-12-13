@@ -9,7 +9,7 @@ namespace LauncherGUI.Views
     /// <summary>A small question with a few answers; the first answer is the default and Escape picks the last.</summary>
     public sealed class ChoiceDialog : Window
     {
-        private ChoiceDialog(string title, string message, string[] answers)
+        private ChoiceDialog(string title, string message, string[] answers, bool destructive)
         {
             Title = "Launcher";
             SizeToContent = SizeToContent.WidthAndHeight;
@@ -24,7 +24,7 @@ namespace LauncherGUI.Views
                 Orientation = Orientation.Horizontal,
                 Spacing = 8,
                 HorizontalAlignment = HorizontalAlignment.Right,
-                Margin = new Thickness(0, 18, 0, 0)
+                Margin = new Thickness(0, 22, 0, 0)
             };
             for (int index = 0; index < answers.Length; index++)
             {
@@ -38,14 +38,14 @@ namespace LauncherGUI.Views
                     IsCancel = index == answers.Length - 1
                 };
                 if (index == 0)
-                    button.Classes.Add("accent");
+                    button.Classes.Add(destructive ? "danger" : "accent");
                 button.Click += (_, _) => Close(answer);
                 buttons.Children.Add(button);
             }
 
             StackPanel body = new()
             {
-                Margin = new Thickness(22, 18, 22, 16),
+                Margin = new Thickness(24, 20, 24, 18),
                 Spacing = 6
             };
             body.Children.Add(new TextBlock
@@ -55,12 +55,13 @@ namespace LauncherGUI.Views
                 FontWeight = FontWeight.SemiBold,
                 TextWrapping = TextWrapping.Wrap
             });
-            body.Children.Add(new TextBlock
+            TextBlock messageText = new()
             {
                 Text = message,
-                Opacity = 0.75,
                 TextWrapping = TextWrapping.Wrap
-            });
+            };
+            messageText.Classes.Add("dim");
+            body.Children.Add(messageText);
             body.Children.Add(buttons);
             Content = body;
             KeyDown += (_, e) =>
@@ -71,6 +72,9 @@ namespace LauncherGUI.Views
         }
 
         public static Task<string?> ShowAsync(Window owner, string title, string message, params string[] answers)
-            => new ChoiceDialog(title, message, answers).ShowDialog<string?>(owner);
+            => new ChoiceDialog(title, message, answers, false).ShowDialog<string?>(owner);
+        /// <summary>The same, for a question whose first answer cannot be taken back, which is shown in the danger colour rather than the accent.</summary>
+        public static Task<string?> ShowDestructiveAsync(Window owner, string title, string message, params string[] answers)
+            => new ChoiceDialog(title, message, answers, true).ShowDialog<string?>(owner);
     }
 }

@@ -9,7 +9,7 @@ namespace LauncherGUITests
 {
     public static class TestAppBuilder
     {
-        /// <summary>The GUI's own App, its Fluent theme and Inter font, drawn by Skia so that screenshots show what a person would see.</summary>
+        /// <summary>The GUI's own App, its Launcher theme and Inter font, drawn by Skia so that screenshots show what a person would see.</summary>
         public static AppBuilder BuildAvaloniaApp()
             => AppBuilder.Configure<App>()
                 .UseSkia()

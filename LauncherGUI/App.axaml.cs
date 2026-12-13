@@ -28,7 +28,10 @@ namespace LauncherGUI
         {
             ConfigurationStore store = new(configurationPath ?? LauncherCore.ConfigurationPath);
             ThumbnailService thumbnails = new(web ?? new WebPreviewService());
-            MainViewModel model = new(store, thumbnails, settings ?? GuiSettings.Load(), action => Dispatcher.UIThread.Post(action));
+            GuiSettings preferences = settings ?? GuiSettings.Load();
+            if (Current != null)
+                Appearance.Apply(Current, preferences);
+            MainViewModel model = new(store, thumbnails, preferences, action => Dispatcher.UIThread.Post(action));
             return new MainWindow(model);
         }
     }

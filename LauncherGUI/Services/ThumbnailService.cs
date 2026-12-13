@@ -41,6 +41,18 @@ namespace LauncherGUI.Services
                 return Task.FromResult<Bitmap?>(null);
             return _cache.GetOrAdd($"file|{size}|{path}", _ => FilePictureAsync(path, size));
         }
+        /// <summary>A picture of the file at <paramref name="path"/>, such as one chosen to stand for a shortcut.</summary>
+        public Task<Bitmap?> GetFileAsync(string path, int size)
+            => _cache.GetOrAdd($"file|{size}|{path}", _ => FilePictureAsync(path, size));
+        /// <summary>Forget the pictures made of one file, which may have changed since.</summary>
+        public void Forget(string path)
+        {
+            foreach (string key in _cache.Keys)
+            {
+                if (key.StartsWith("file|") && key.EndsWith("|" + path))
+                    _cache.TryRemove(key, out _);
+            }
+        }
         /// <summary>Forget everything made so far, after the files may have changed.</summary>
         public void Clear()
             => _cache.Clear();

@@ -18,6 +18,8 @@ namespace LauncherGUI.ViewModels
             Thumbnails = thumbnails;
             Settings = settings;
             _post = post;
+            Preferences = new SettingsViewModel(settings);
+            Preferences.Applied += Preferences_Applied;
             _isTiles = settings.View == EntryView.Tiles;
             thumbnails.WebPreviews = settings.WebPreviews;
             Rebuild(null, false);
@@ -28,6 +30,8 @@ namespace LauncherGUI.ViewModels
         public ConfigurationStore Store { get; }
         public ThumbnailService Thumbnails { get; }
         public GuiSettings Settings { get; }
+        /// <summary>The settings as the settings window edits them; this model follows the ones that change what the list shows.</summary>
+        public SettingsViewModel Preferences { get; }
         private readonly Action<Action> _post;
         #endregion
 
@@ -74,26 +78,41 @@ namespace LauncherGUI.ViewModels
             get => !_isTiles;
             set => IsTiles = !value;
         }
-        public int PictureSize => _isTiles ? 192 : 64;
+        /// <summary>How many pixels across the pictures are made for: enough for the list's icons, or for the tiles at their chosen size on a high-density screen.</summary>
+        public int PictureSize => !_isTiles ? 64 : Settings.TileSize switch
+        {
+            TileSize.Small => 144,
+            TileSize.Large => 288,
+            _ => 192
+        };
 
         public bool WebPreviews
         {
             get => Settings.WebPreviews;
-            set
+            set => Preferences.WebPreviews = value;
+        }
+        /// <summary>Whether the list is in the file's order, the only order in which moving an entry up or down means something.</summary>
+        public bool IsFileOrder => Settings.Order == EntryOrder.File;
+
+        private void Preferences_Applied(string setting)
+        {
+            switch (setting)
             {
-                if (Settings.WebPreviews == value)
-                    return;
-                Settings.WebPreviews = value;
-                Settings.Save();
-                Thumbnails.WebPreviews = value;
-                Thumbnails.Clear();
-                Raise();
-                foreach (EntryViewModel entry in _all)
-                {
-                    entry.Thumbnail = null;
-                    entry.ThumbnailSize = 0;
-                }
-                RequestAllPictures();
+                case nameof(GuiSettings.WebPreviews):
+                    Thumbnails.WebPreviews = Settings.WebPreviews;
+                    Thumbnails.Clear();
+                    Raise(nameof(WebPreviews));
+                    ForgetPictures(_all);
+                    break;
+                case nameof(GuiSettings.TileSize):
+                    RequestAllPictures();
+                    break;
+                case nameof(GuiSettings.Order):
+                    ApplyFilter();
+                    Raise(nameof(IsFileOrder));
+                    Raise(nameof(CanMoveUp));
+                    Raise(nameof(CanMoveDown));
+                    break;
             }
         }
 
@@ -273,8 +292,13 @@ namespace LauncherGUI.ViewModels
             _ => "Start the program, as lc does (Enter)"
         };
         public bool ShowsSelectHint => !HasDraft && !IsEmpty;
-        public bool CanMoveUp => !_isNew && _selectedEntry != null && _all.IndexOf(_selectedEntry) > 0;
-        public bool CanMoveDown => !_isNew && _selectedEntry != null && _all.IndexOf(_selectedEntry) >= 0 && _all.IndexOf(_selectedEntry) < _all.Count - 1;
+        /// <summary>Whether the details panel has anything to say; with no shortcuts and nothing being made, the list's invitation gets the whole width.</summary>
+        public bool ShowsDetails => HasDraft || !IsEmpty;
+        public int ListColumnSpan => ShowsDetails ? 1 : 3;
+        public bool CanMoveUp => IsFileOrder && !_isNew && _selectedEntry != null && _all.IndexOf(_selectedEntry) > 0;
+        public bool CanMoveDown => IsFileOrder && !_isNew && _selectedEntry != null && _all.IndexOf(_selectedEntry) >= 0 && _all.IndexOf(_selectedEntry) < _all.Count - 1;
+        /// <summary>Whether the selected shortcut shows a picture chosen for it rather than its own.</summary>
+        public bool HasCustomPicture => !_isNew && _selectedEntry?.CustomPicture != null;
         public bool CanLaunch => HasDraft && DraftTarget.Length != 0 && ConfigurationDocument.ValidateTarget(DraftTarget) == null;
         /// <summary>Arguments reach only a program; lc passes nothing on to a folder, a file, a website or a command.</summary>
         public bool ShowsArguments => !_draftIsCommand && Divooka.Core.Helpers.LaunchOption.GetShortcutType(DraftTarget) == Divooka.Core.Helpers.LaunchType.Executable;
@@ -319,6 +343,8 @@ namespace LauncherGUI.ViewModels
             Raise(nameof(Arguments));
             Raise(nameof(HasDraft));
             Raise(nameof(ShowsSelectHint));
+            Raise(nameof(ShowsDetails));
+            Raise(nameof(ListColumnSpan));
             Raise(nameof(IsNew));
             Raise(nameof(DraftHeading));
             Raise(nameof(DraftInfo));
@@ -343,6 +369,9 @@ namespace LauncherGUI.ViewModels
             Raise(nameof(CanOpen));
             Raise(nameof(LaunchTip));
             Raise(nameof(ShowsSelectHint));
+            Raise(nameof(ShowsDetails));
+            Raise(nameof(ListColumnSpan));
+            Raise(nameof(HasCustomPicture));
             if (targetChanged)
                 DraftTargetChanged?.Invoke();
         }
@@ -425,6 +454,9 @@ namespace LauncherGUI.ViewModels
                 }
                 return ConfigurationStore.KeyOf(document, line);
             });
+            // A picture chosen for the shortcut follows it to its new name.
+            if (!wasNew && selectedKey != null && selectedKey.Name != name)
+                MovePicture(selectedKey.Name, name);
             _isNew = false;
             Rebuild(key, false);
             Status = wasNew ? $"Added {name}" : $"Saved {name}";
@@ -444,6 +476,8 @@ namespace LauncherGUI.ViewModels
             _selectedEntry = null;
             _savedName = string.Empty;
             _savedTarget = string.Empty;
+            if (!_all.Any(entry => entry.Name == deleted.Name && !ReferenceEquals(entry, deleted)))
+                MovePicture(deleted.Name, null);
             Rebuild(null, false);
             if (Entries.Count != 0)
                 Select(Entries[Math.Clamp(index, 0, Entries.Count - 1)]);
@@ -462,6 +496,11 @@ namespace LauncherGUI.ViewModels
                 ConfigurationLine copy = document.InsertAfter(line, document.UniqueName(original.Name + "-copy"), line.Target);
                 return ConfigurationStore.KeyOf(document, copy);
             });
+            if (original.CustomPicture != null)
+            {
+                Settings.Pictures[key.Name] = original.CustomPicture;
+                Settings.Save();
+            }
             Rebuild(key, false);
             Status = $"Duplicated {original.Name}";
         }
@@ -501,10 +540,12 @@ namespace LauncherGUI.ViewModels
             return cleaned.Count;
         }
         /// <summary>Launch the draft's target, as "lc name args" does, or with the default program, as "lc --open" does.</summary>
-        public void Launch(bool withDefaultProgram)
+        /// <summary>Raised after a launch went through, with whether the window is now showing the command's output.</summary>
+        public event Action<bool>? Launched;
+        public bool Launch(bool withDefaultProgram)
         {
             if (!CanLaunch)
-                return;
+                return false;
             string target = DraftTarget;
             string label = _draftName.Length != 0 ? _draftName : target;
             try
@@ -520,7 +561,30 @@ namespace LauncherGUI.ViewModels
             catch (Exception exception)
             {
                 Status = $"Not launched: {exception.Message}";
+                return false;
             }
+            Launched?.Invoke(target.StartsWith("!?"));
+            return true;
+        }
+        /// <summary>Show <paramref name="path"/> for the selected shortcut in place of its own picture.</summary>
+        public void SetPicture(string path)
+        {
+            if (_isNew || _selectedEntry == null)
+                return;
+            Settings.Pictures[_selectedEntry.Name] = path;
+            Settings.Save();
+            Thumbnails.Forget(path);
+            RefreshPictures(_selectedEntry.Name);
+            Status = "Set picture";
+        }
+        /// <summary>Go back to the selected shortcut's own picture.</summary>
+        public void ClearPicture()
+        {
+            if (_isNew || _selectedEntry == null)
+                return;
+            MovePicture(_selectedEntry.Name, null);
+            RefreshPictures(_selectedEntry.Name);
+            Status = "Cleared picture";
         }
         /// <summary>The entry Enter in the search box launches: the selected one when it is among the matches, else the first match.</summary>
         public EntryViewModel? LaunchCandidate()
@@ -546,7 +610,7 @@ namespace LauncherGUI.ViewModels
             ConfigurationDocument document = Store.Document;
             Dictionary<string, EntryViewModel> previous = [];
             foreach (EntryViewModel entry in _all)
-                previous.TryAdd(entry.Target, entry);
+                previous.TryAdd(PictureKey(entry.Target, entry.CustomPicture), entry);
 
             List<EntryViewModel> entries = [];
             for (int index = 0; index < document.Lines.Count; index++)
@@ -554,9 +618,12 @@ namespace LauncherGUI.ViewModels
                 ConfigurationLine line = document.Lines[index];
                 if (line.Kind != ConfigurationLineKind.Entry)
                     continue;
-                EntryViewModel entry = new(ConfigurationStore.KeyOf(document, line), line.Target, index + 1);
-                // Carry what was already found out about the same target, so a save does not make every picture flicker.
-                if (previous.TryGetValue(line.Target, out EntryViewModel? earlier))
+                EntryViewModel entry = new(ConfigurationStore.KeyOf(document, line), line.Target, index + 1)
+                {
+                    CustomPicture = Settings.Pictures.GetValueOrDefault(line.Name)
+                };
+                // Carry what was already found out about the same target and picture, so a save does not make every picture flicker.
+                if (previous.TryGetValue(PictureKey(line.Target, entry.CustomPicture), out EntryViewModel? earlier))
                 {
                     entry.Info = earlier.Info;
                     entry.Thumbnail = earlier.Thumbnail;
@@ -579,6 +646,8 @@ namespace LauncherGUI.ViewModels
             Raise(nameof(ProblemDetails));
             Raise(nameof(IsEmpty));
             Raise(nameof(ShowsSelectHint));
+            Raise(nameof(ShowsDetails));
+            Raise(nameof(ListColumnSpan));
             ApplyFilter();
 
             EntryViewModel? target = select == null ? null : _all.FirstOrDefault(entry => entry.Key == select);
@@ -618,7 +687,10 @@ namespace LauncherGUI.ViewModels
                     }
                 }
                 Entries.Clear();
-                foreach (EntryViewModel entry in _all)
+                IEnumerable<EntryViewModel> ordered = Settings.Order == EntryOrder.Name
+                    ? _all.OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
+                    : _all;
+                foreach (EntryViewModel entry in ordered)
                 {
                     if (pattern == null || Matches(pattern, entry.Name) || Matches(pattern, entry.Target))
                         Entries.Add(entry);
@@ -654,13 +726,16 @@ namespace LauncherGUI.ViewModels
             if (entry.Info != null && entry.ThumbnailSize >= size)
                 return;
             string target = entry.Target;
+            string? custom = entry.CustomPicture;
             Task.Run(async () =>
             {
                 TargetInfo info = entry.Info ?? TargetInfo.Resolve(target);
                 _post(() => entry.Info = info);
                 try
                 {
-                    Avalonia.Media.Imaging.Bitmap? picture = await Thumbnails.GetAsync(info, size);
+                    // A chosen picture that has gone missing falls back to the target's own.
+                    Avalonia.Media.Imaging.Bitmap? picture = custom == null ? null : await Thumbnails.GetFileAsync(custom, size);
+                    picture ??= await Thumbnails.GetAsync(info, size);
                     _post(() =>
                     {
                         entry.ThumbnailSize = size;
@@ -673,6 +748,39 @@ namespace LauncherGUI.ViewModels
                     // A picture that cannot be made leaves the glyph in place.
                 }
             });
+        }
+        #endregion
+
+        #region Pictures
+        private static string PictureKey(string target, string? custom)
+            => custom == null ? target : target + "\n" + custom;
+        /// <summary>Move the picture chosen for <paramref name="from"/> to <paramref name="to"/>, or forget it when <paramref name="to"/> is null.</summary>
+        private void MovePicture(string from, string? to)
+        {
+            if (!Settings.Pictures.Remove(from, out string? path))
+                return;
+            if (to != null)
+                Settings.Pictures[to] = path;
+            Settings.Save();
+        }
+        /// <summary>Make the pictures of the shortcuts called <paramref name="name"/> again, after the picture chosen for them changed.</summary>
+        private void RefreshPictures(string name)
+        {
+            List<EntryViewModel> named = [.. _all.Where(entry => entry.Name == name)];
+            foreach (EntryViewModel entry in named)
+                entry.CustomPicture = Settings.Pictures.GetValueOrDefault(name);
+            ForgetPictures(named);
+            Raise(nameof(HasCustomPicture));
+        }
+        private void ForgetPictures(IEnumerable<EntryViewModel> entries)
+        {
+            int size = PictureSize;
+            foreach (EntryViewModel entry in entries)
+            {
+                entry.Thumbnail = null;
+                entry.ThumbnailSize = 0;
+                RequestPicture(entry, size);
+            }
         }
         #endregion
 

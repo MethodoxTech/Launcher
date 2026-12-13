@@ -1,0 +1,81 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The Launcher theme's colours. Each surface has a light and a dark value; the accent brushes are added at run time by Services/Appearance.cs from the chosen accent colour. -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="Lc.WindowBrush" Color="#F4F5F7"/>
+            <SolidColorBrush x:Key="Lc.SurfaceBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="Lc.SunkenBrush" Color="#ECEEF1"/>
+            <SolidColorBrush x:Key="Lc.ControlBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="Lc.ControlHoverBrush" Color="#F3F4F6"/>
+            <SolidColorBrush x:Key="Lc.ControlPressedBrush" Color="#E7E9ED"/>
+            <SolidColorBrush x:Key="Lc.ControlBorderBrush" Color="#D3D7DE"/>
+            <SolidColorBrush x:Key="Lc.ControlBorderHoverBrush" Color="#B8BEC8"/>
+            <SolidColorBrush x:Key="Lc.InputBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="Lc.HoverBrush" Color="#0E1B2330"/>
+            <SolidColorBrush x:Key="Lc.PressedBrush" Color="#181B2330"/>
+            <SolidColorBrush x:Key="Lc.DividerBrush" Color="#E2E5EA"/>
+            <SolidColorBrush x:Key="Lc.TextBrush" Color="#1A1D22"/>
+            <SolidColorBrush x:Key="Lc.TextDimBrush" Color="#5D6570"/>
+            <SolidColorBrush x:Key="Lc.TextFaintBrush" Color="#8B929C"/>
+            <SolidColorBrush x:Key="Lc.PopupBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="Lc.PopupBorderBrush" Color="#D6DAE0"/>
+            <SolidColorBrush x:Key="Lc.DangerBrush" Color="#CF3B35"/>
+            <SolidColorBrush x:Key="Lc.DangerSoftBrush" Color="#1FCF3B35"/>
+            <SolidColorBrush x:Key="Lc.WarningBrush" Color="#A86A10"/>
+            <SolidColorBrush x:Key="Lc.ScrollThumbBrush" Color="#40000000"/>
+            <SolidColorBrush x:Key="Lc.ScrollThumbHoverBrush" Color="#70000000"/>
+            <SolidColorBrush x:Key="Lc.OverlayBrush" Color="#C8F4F5F7"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="Lc.WindowBrush" Color="#16181C"/>
+            <SolidColorBrush x:Key="Lc.SurfaceBrush" Color="#1E2126"/>
+            <SolidColorBrush x:Key="Lc.SunkenBrush" Color="#262A30"/>
+            <SolidColorBrush x:Key="Lc.ControlBrush" Color="#2A2E35"/>
+            <SolidColorBrush x:Key="Lc.ControlHoverBrush" Color="#323740"/>
+            <SolidColorBrush x:Key="Lc.ControlPressedBrush" Color="#3A3F48"/>
+            <SolidColorBrush x:Key="Lc.ControlBorderBrush" Color="#3A3F48"/>
+            <SolidColorBrush x:Key="Lc.ControlBorderHoverBrush" Color="#4C525D"/>
+            <SolidColorBrush x:Key="Lc.InputBrush" Color="#1A1D21"/>
+            <SolidColorBrush x:Key="Lc.HoverBrush" Color="#12FFFFFF"/>
+            <SolidColorBrush x:Key="Lc.PressedBrush" Color="#1CFFFFFF"/>
+            <SolidColorBrush x:Key="Lc.DividerBrush" Color="#2D3137"/>
+            <SolidColorBrush x:Key="Lc.TextBrush" Color="#E7E9EC"/>
+            <SolidColorBrush x:Key="Lc.TextDimBrush" Color="#A0A7B1"/>
+            <SolidColorBrush x:Key="Lc.TextFaintBrush" Color="#737B86"/>
+            <SolidColorBrush x:Key="Lc.PopupBrush" Color="#25282E"/>
+            <SolidColorBrush x:Key="Lc.PopupBorderBrush" Color="#3A3F48"/>
+            <SolidColorBrush x:Key="Lc.DangerBrush" Color="#F0625C"/>
+            <SolidColorBrush x:Key="Lc.DangerSoftBrush" Color="#2AF0625C"/>
+            <SolidColorBrush x:Key="Lc.WarningBrush" Color="#E3A53F"/>
+            <SolidColorBrush x:Key="Lc.ScrollThumbBrush" Color="#45FFFFFF"/>
+            <SolidColorBrush x:Key="Lc.ScrollThumbHoverBrush" Color="#78FFFFFF"/>
+            <SolidColorBrush x:Key="Lc.OverlayBrush" Color="#D016181C"/>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- Shapes and sizes shared by every control; the density-dependent ones are replaced at run time. -->
+    <CornerRadius x:Key="Lc.ControlRadius">6</CornerRadius>
+    <CornerRadius x:Key="Lc.CardRadius">10</CornerRadius>
+    <x:Double x:Key="Lc.FontSize">13</x:Double>
+    <Thickness x:Key="Lc.ButtonPadding">12,6</Thickness>
+    <Thickness x:Key="Lc.IconButtonPadding">8,7</Thickness>
+    <Thickness x:Key="Lc.InputPadding">9,6</Thickness>
+    <Thickness x:Key="Lc.MenuItemPadding">10,6</Thickness>
+    <x:Double x:Key="Lc.ListRowHeight">46</x:Double>
+    <x:Double x:Key="Lc.ListPictureSize">36</x:Double>
+    <x:Double x:Key="Lc.ListGlyphSize">24</x:Double>
+    <x:Double x:Key="Lc.TileWidth">148</x:Double>
+    <x:Double x:Key="Lc.TilePictureHeight">104</x:Double>
+    <x:Double x:Key="Lc.TileGlyphSize">42</x:Double>
+
+    <!-- Defaults for the accent, until Appearance applies the chosen one. -->
+    <SolidColorBrush x:Key="Lc.AccentBrush" Color="#2F6FEB"/>
+    <SolidColorBrush x:Key="Lc.AccentHoverBrush" Color="#3D7BF0"/>
+    <SolidColorBrush x:Key="Lc.AccentPressedBrush" Color="#2A63D3"/>
+    <SolidColorBrush x:Key="Lc.OnAccentBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Lc.AccentSoftBrush" Color="#2E2F6FEB"/>
+    <SolidColorBrush x:Key="Lc.AccentSoftHoverBrush" Color="#422F6FEB"/>
+    <SolidColorBrush x:Key="Lc.AccentTextBrush" Color="#2F6FEB"/>
+    <SolidColorBrush x:Key="Lc.SelectionBrush" Color="#662F6FEB"/>
+</ResourceDictionary>

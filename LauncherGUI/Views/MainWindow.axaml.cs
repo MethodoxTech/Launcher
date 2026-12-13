@@ -4,6 +4,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -31,12 +32,15 @@ namespace LauncherGUI.Views
             Height = model.Settings.Height;
 
             model.DraftTargetChanged += () => _ = DebouncePreviewAsync();
+            model.Preferences.Applied += Preferences_Applied;
+            model.Launched += Model_Launched;
             model.PropertyChanged += Model_PropertyChanged;
             model.SelectionChangeRequested += entry => _ = AskBeforeSelectingAsync(entry);
             model.Store.ChangedOnDisk += (_, _) => Dispatcher.UIThread.Post(() => Guard(() => model.ReloadFromDisk(false)));
             model.Store.Watch();
 
             ApplyView();
+            ApplyPreferences();
             EntryList.DoubleTapped += EntryList_DoubleTapped;
             EntryList.KeyDown += EntryList_KeyDown;
             SearchBox.KeyDown += SearchBox_KeyDown;
@@ -57,6 +61,7 @@ namespace LauncherGUI.Views
         private int _previewVersion;
         private CancellationTokenSource? _previewCancellation;
         private bool _closingConfirmed;
+        private SettingsWindow? _settingsWindow;
         #endregion
 
         #region View
@@ -80,6 +85,64 @@ namespace LauncherGUI.Views
                 : new FuncTemplate<Panel?>(() => new VirtualizingStackPanel());
             EntryList.Classes.Set("tiles", tiles);
             EntryList.Classes.Set("list", !tiles);
+        }
+        /// <summary>Show the settings that belong to this window rather than to the whole application: targets under names, zoom, tile size and keeping on top.</summary>
+        private void ApplyPreferences()
+        {
+            if (Model == null)
+                return;
+            GuiSettings settings = Model.Settings;
+            Classes.Set("notargets", !settings.ShowTargets);
+            double scale = settings.Zoom / 100.0;
+            ZoomHost.LayoutTransform = settings.Zoom == 100 ? null : new ScaleTransform(scale, scale);
+            Topmost = settings.AlwaysOnTop;
+            (double width, double height, double glyph) = settings.TileSize switch
+            {
+                TileSize.Small => (112.0, 78.0, 32.0),
+                TileSize.Large => (204.0, 144.0, 52.0),
+                _ => (148.0, 104.0, 42.0)
+            };
+            Resources["Lc.TileWidth"] = width;
+            Resources["Lc.TilePictureHeight"] = height;
+            Resources["Lc.TileGlyphSize"] = glyph;
+        }
+        private void Preferences_Applied(string setting)
+        {
+            if (Model == null)
+                return;
+            if (setting is nameof(GuiSettings.Theme) or nameof(GuiSettings.Accent) or nameof(GuiSettings.Density))
+            {
+                if (Application.Current != null)
+                    Appearance.Apply(Application.Current, Model.Settings);
+            }
+            else
+                ApplyPreferences();
+        }
+        /// <summary>Open the settings, or bring them forward when they are already open.</summary>
+        public SettingsWindow? ShowSettings()
+        {
+            if (Model == null)
+                return null;
+            if (_settingsWindow != null)
+            {
+                _settingsWindow.Activate();
+                return _settingsWindow;
+            }
+            SettingsWindow settings = new(Model.Preferences);
+            _settingsWindow = settings;
+            settings.Closed += (_, _) => _settingsWindow = null;
+            settings.Show(this);
+            return settings;
+        }
+        private void Model_Launched(bool showsOutput)
+        {
+            // A command whose output is streamed here needs the window to show it.
+            if (Model == null || showsOutput)
+                return;
+            if (Model.Settings.AfterLaunch == AfterLaunch.Minimize)
+                WindowState = WindowState.Minimized;
+            else if (Model.Settings.AfterLaunch == AfterLaunch.Close)
+                Close();
         }
         /// <summary>Wait for typing to pause before looking at the disk again, so a path typed letter by letter is not resolved at every letter.</summary>
         private async Task DebouncePreviewAsync()
@@ -152,6 +215,11 @@ namespace LauncherGUI.Views
             else if (control && e.Key == Key.S)
             {
                 Save();
+                e.Handled = true;
+            }
+            else if (control && e.Key == Key.OemComma)
+            {
+                ShowSettings();
                 e.Handled = true;
             }
             else if (e.Key == Key.F5)
@@ -264,6 +332,31 @@ namespace LauncherGUI.Views
             => Guard(() => Model?.Move(1));
         private void Reload_Click(object? sender, RoutedEventArgs e)
             => Model?.ReloadFromDisk(true);
+        private void Settings_Click(object? sender, RoutedEventArgs e)
+            => ShowSettings();
+        private async void ChoosePicture_Click(object? sender, RoutedEventArgs e)
+        {
+            if (Model == null)
+                return;
+            IReadOnlyList<IStorageFile> files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Choose a picture",
+                AllowMultiple = false,
+                FileTypeFilter =
+                [
+                    new FilePickerFileType("Pictures")
+                    {
+                        Patterns = [.. ThumbnailService.ImageExtensions.Select(extension => "*" + extension)]
+                    },
+                    FilePickerFileTypes.All
+                ]
+            });
+            string? path = files.Count == 0 ? null : files[0].TryGetLocalPath();
+            if (path != null)
+                Model.SetPicture(path);
+        }
+        private void ClearPicture_Click(object? sender, RoutedEventArgs e)
+            => Model?.ClearPicture();
         private void OpenInEditor_Click(object? sender, RoutedEventArgs e)
         {
             if (Model == null)
@@ -348,14 +441,19 @@ namespace LauncherGUI.Views
             Model.BeginNew();
             NameBox.Focus();
         }
-        private async Task DeleteAsync()
+        /// <summary>Delete the selected shortcut, asking first unless the settings say not to.</summary>
+        public async Task DeleteAsync()
         {
             if (Model?.SelectedEntry == null)
                 return;
             string name = Model.SelectedEntry.Name;
-            string? answer = await ChoiceDialog.ShowAsync(this, $"Delete {name}?", $"The line for {name} is removed from the configuration file.", "Delete", "Cancel");
-            if (answer == "Delete")
-                Guard(() => Model.Delete());
+            if (Model.Settings.ConfirmDelete)
+            {
+                string? answer = await ChoiceDialog.ShowDestructiveAsync(this, $"Delete {name}?", $"The line for {name} is removed from the configuration file.", "Delete", "Cancel");
+                if (answer != "Delete")
+                    return;
+            }
+            Guard(() => Model.Delete());
         }
         private async Task AskBeforeSelectingAsync(EntryViewModel? entry)
         {
