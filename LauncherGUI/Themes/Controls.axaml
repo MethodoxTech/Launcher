@@ -869,7 +869,7 @@
         <Style Selector="^:selected">
             <Setter Property="Background" Value="{DynamicResource Lc.ControlBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Lc.ControlBorderBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource Lc.TextBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Lc.AccentTextBrush}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
     </ControlTheme>

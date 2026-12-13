@@ -23,8 +23,11 @@
         <Style Selector="Window.notargets TextBlock.target">
             <Setter Property="IsVisible" Value="False"/>
         </Style>
+        <!-- The view toggle's track sits on the window, whose colour is close to the inset colour, so it needs an edge to be seen. -->
         <Style Selector="Border.segments">
             <Setter Property="Background" Value="{DynamicResource Lc.SunkenBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Lc.DividerBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Padding" Value="2"/>
         </Style>
@@ -51,7 +54,7 @@
         </DataTemplate>
         <DataTemplate x:Key="TileTemplate" x:DataType="vm:EntryViewModel">
             <StackPanel Width="{DynamicResource Lc.TileWidth}" Spacing="1" ToolTip.Tip="{Binding Target}">
-                <Border Height="{DynamicResource Lc.TilePictureHeight}" CornerRadius="8" Background="{DynamicResource Lc.SunkenBrush}" ClipToBounds="True">
+                <Border Height="{DynamicResource Lc.TilePictureHeight}" CornerRadius="8" Background="{DynamicResource Lc.SurfaceBrush}" BorderBrush="{DynamicResource Lc.DividerBrush}" BorderThickness="1" ClipToBounds="True">
                     <Panel>
                         <Path Data="{Binding Glyph}" Stroke="{Binding GlyphBrush}" StrokeThickness="1.6" StrokeJoin="Round" StrokeLineCap="Round"
                               Stretch="Uniform" Width="{DynamicResource Lc.TileGlyphSize}" Height="{DynamicResource Lc.TileGlyphSize}" IsVisible="{Binding !HasThumbnail}"/>

@@ -30,7 +30,7 @@ namespace LauncherGUITests
             MainViewModel model = window.Model!;
             model.SelectedEntry = model.Entries.Single(entry => entry.Name == "sunset");
             Workspace.Pump(900);
-            Assert.Equal(Color.Parse("#F4F5F7"), BrushColor(window, "Lc.WindowBrush"));
+            Assert.Equal(Color.Parse("#E6EBF4"), BrushColor(window, "Lc.WindowBrush"));
 
             SettingsWindow settings = window.ShowSettings()!;
             Workspace.Pump();
@@ -42,7 +42,7 @@ namespace LauncherGUITests
             model.Preferences.Swatches.Single(swatch => swatch.Name == "Orange").IsSelected = true;
             Workspace.Pump();
             Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
-            Assert.Equal(Color.Parse("#16181C"), BrushColor(window, "Lc.WindowBrush"));
+            Assert.Equal(Color.Parse("#1A1616"), BrushColor(window, "Lc.WindowBrush"));
             Assert.Equal(Color.Parse("#E2690C"), BrushColor(window, "Lc.AccentBrush"));
             Assert.True(model.Preferences.Swatches.Single(swatch => swatch.Name == "Orange").IsSelected);
             Assert.False(model.Preferences.Swatches.Single(swatch => swatch.Name == "Blue").IsSelected);
@@ -67,7 +67,7 @@ namespace LauncherGUITests
             Workspace.Pump();
             Assert.Equal(ThemeChoice.System, GuiSettings.Load(workspace.SettingsPath).Theme);
             Assert.Equal(Appearance.DefaultAccent, GuiSettings.Load(workspace.SettingsPath).Accent);
-            Assert.Equal(Color.Parse("#F4F5F7"), BrushColor(window, "Lc.WindowBrush"));
+            Assert.Equal(Color.Parse("#E6EBF4"), BrushColor(window, "Lc.WindowBrush"));
             settings.Close();
         }
 
@@ -195,6 +195,40 @@ namespace LauncherGUITests
             Workspace.Pump();
             Assert.Equal(WindowState.Minimized, window.WindowState);
             model.Revert();
+        }
+
+        [AvaloniaFact]
+        public void EveryAccentTintsTheNeutralsInBothThemes()
+        {
+            using Workspace workspace = new();
+            MainWindow window = workspace.OpenWindow();
+            MainViewModel model = window.Model!;
+            model.SelectedEntry = model.Entries.Single(entry => entry.Name == "sunset");
+            Workspace.Pump(900);
+            (string Accent, ThemeChoice Theme, string Name)[] cases =
+            [
+                ("#2B9A5A", ThemeChoice.Light, "green-light"),
+                ("#D6409F", ThemeChoice.Light, "pink-light"),
+                ("#687076", ThemeChoice.Light, "graphite-light"),
+                ("#00A3FF", ThemeChoice.Light, "custom-light"),
+                ("#2F6FEB", ThemeChoice.Dark, "blue-dark"),
+                ("#8E4EC6", ThemeChoice.Dark, "violet-dark"),
+                ("#2B9A5A", ThemeChoice.Dark, "green-dark")
+            ];
+            foreach ((string accent, ThemeChoice theme, string name) in cases)
+            {
+                model.Preferences.ThemeIndex = (int)theme;
+                model.Preferences.AccentText = accent;
+                Workspace.Pump();
+                Color background = BrushColor(window, "Lc.WindowBrush");
+                Color surface = BrushColor(window, "Lc.SurfaceBrush");
+                // The tint is a trace: the window stays a near-white or a near-black, never a colour of its own.
+                double luminance = Appearance.Luminance(background);
+                Assert.True(theme == ThemeChoice.Light ? luminance > 0.75 : luminance < 0.02, $"{name}: window {background}");
+                Assert.NotEqual(background, surface);
+                Workspace.Capture(window, "20-accent-" + name);
+            }
+            model.Preferences.Reset();
         }
 
         [AvaloniaFact]

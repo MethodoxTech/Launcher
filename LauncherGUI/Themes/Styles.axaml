@@ -76,5 +76,6 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Lc.DividerBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{DynamicResource Lc.CardRadius}"/>
+        <Setter Property="BoxShadow" Value="0 1 3 0 #142A3B5C"/>
     </Style>
 </Styles>

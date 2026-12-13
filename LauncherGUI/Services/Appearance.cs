@@ -55,7 +55,7 @@ namespace LauncherGUI.Services
             resources["Lc.ListGlyphSize"] = compact ? 17.0 : 24.0;
         }
 
-        /// <summary>The accent brushes for one theme variant: the colour itself for fills, lighter and darker shades for hover and press, a translucent tint for selection, text that stays readable on it, and a version of it readable as text on that variant's background.</summary>
+        /// <summary>The accent brushes for one theme variant: the colour itself for fills, lighter and darker shades for hover and press, a translucent tint for selection, text that stays readable on it, and a version of it readable as text on that variant's background. The window, inset and (in dark) card, button and field colours are also mixed with a few percent of the accent, so the neutrals carry its hue instead of reading as plain grey.</summary>
         private static ResourceDictionary AccentResources(Color accent, bool dark)
         {
             double luminance = Luminance(accent);
@@ -70,10 +70,17 @@ namespace LauncherGUI.Services
                 ["Lc.AccentHoverBrush"] = new SolidColorBrush(Mix(accent, Colors.White, 0.1)),
                 ["Lc.AccentPressedBrush"] = new SolidColorBrush(Mix(accent, Colors.Black, 0.12)),
                 ["Lc.OnAccentBrush"] = new SolidColorBrush(luminance > 0.55 ? Color.Parse("#15181C") : Colors.White),
-                ["Lc.AccentSoftBrush"] = new SolidColorBrush(WithAlpha(accent, dark ? (byte)0x40 : (byte)0x2A)),
-                ["Lc.AccentSoftHoverBrush"] = new SolidColorBrush(WithAlpha(accent, dark ? (byte)0x55 : (byte)0x3C)),
+                ["Lc.AccentSoftBrush"] = new SolidColorBrush(WithAlpha(accent, dark ? (byte)0x42 : (byte)0x38)),
+                ["Lc.AccentSoftHoverBrush"] = new SolidColorBrush(WithAlpha(accent, dark ? (byte)0x58 : (byte)0x4A)),
                 ["Lc.AccentTextBrush"] = new SolidColorBrush(text),
-                ["Lc.SelectionBrush"] = new SolidColorBrush(WithAlpha(accent, 0x66))
+                ["Lc.SelectionBrush"] = new SolidColorBrush(WithAlpha(accent, 0x66)),
+                // Neutrals carry a trace of the accent, so the greys belong to the chosen colour instead of being dead grey.
+                ["Lc.WindowBrush"] = new SolidColorBrush(Mix(Color.Parse(dark ? "#101216" : "#F0F2F5"), accent, 0.05)),
+                ["Lc.SunkenBrush"] = new SolidColorBrush(Mix(Color.Parse(dark ? "#131519" : "#F1F3F6"), accent, 0.05)),
+                ["Lc.SurfaceBrush"] = new SolidColorBrush(dark ? Mix(Color.Parse("#1A1D23"), accent, 0.04) : Colors.White),
+                // In dark, buttons and fields take the same trace, or they read as cool grey on a window warmed by an orange accent.
+                ["Lc.ControlBrush"] = new SolidColorBrush(dark ? Mix(Color.Parse("#262A33"), accent, 0.04) : Colors.White),
+                ["Lc.InputBrush"] = new SolidColorBrush(dark ? Mix(Color.Parse("#15181D"), accent, 0.04) : Colors.White)
             };
         }
         #endregion
