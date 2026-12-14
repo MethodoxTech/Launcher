@@ -8,6 +8,34 @@ namespace LauncherGUI.Services
         List,
         Tiles
     }
+    public enum ThemeChoice
+    {
+        System,
+        Light,
+        Dark
+    }
+    public enum Density
+    {
+        Comfortable,
+        Compact
+    }
+    public enum TileSize
+    {
+        Small,
+        Medium,
+        Large
+    }
+    public enum EntryOrder
+    {
+        File,
+        Name
+    }
+    public enum AfterLaunch
+    {
+        Stay,
+        Minimize,
+        Close
+    }
 
     /// <summary>The GUI's own preferences. They live in local application data, apart from the shared configuration file, so lc never sees them.</summary>
     public sealed class GuiSettings
@@ -17,6 +45,22 @@ namespace LauncherGUI.Services
         public bool WebPreviews { get; set; } = true;
         public double Width { get; set; } = 1100;
         public double Height { get; set; } = 700;
+        public ThemeChoice Theme { get; set; } = ThemeChoice.System;
+        /// <summary>The accent colour as #RRGGBB.</summary>
+        public string Accent { get; set; } = Appearance.DefaultAccent;
+        public Density Density { get; set; } = Density.Comfortable;
+        /// <summary>The whole window's scale, in percent.</summary>
+        public int Zoom { get; set; } = 100;
+        /// <summary>Whether the list shows each target under its name.</summary>
+        public bool ShowTargets { get; set; } = true;
+        public TileSize TileSize { get; set; } = TileSize.Medium;
+        /// <summary>How the window orders the shortcuts; the file keeps its own order either way.</summary>
+        public EntryOrder Order { get; set; } = EntryOrder.File;
+        public AfterLaunch AfterLaunch { get; set; } = AfterLaunch.Stay;
+        public bool ConfirmDelete { get; set; } = true;
+        public bool AlwaysOnTop { get; set; }
+        /// <summary>Pictures chosen for shortcuts in place of their own, by shortcut name; lc has no use for them, so they stay out of its file.</summary>
+        public Dictionary<string, string> Pictures { get; set; } = [];
         /// <summary>Where these preferences are kept; the default file unless they were loaded from another.</summary>
         [JsonIgnore]
         public string? StoragePath { get; set; }

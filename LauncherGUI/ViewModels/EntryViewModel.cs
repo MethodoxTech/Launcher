@@ -62,6 +62,8 @@ namespace LauncherGUI.ViewModels
             }
         }
         public bool HasThumbnail => _thumbnail != null;
+        /// <summary>A picture file chosen in the GUI to stand for this shortcut, or null for the target's own picture.</summary>
+        public string? CustomPicture { get; set; }
         /// <summary>The size the current thumbnail was made for, so a change of view asks for a sharper one only when it needs it.</summary>
         public int ThumbnailSize { get; set; }
 

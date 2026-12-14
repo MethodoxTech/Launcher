@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -84,7 +85,7 @@ namespace LauncherGUITests
         }
 
         /// <summary>Save what the window shows now as a PNG under the screenshot folder, for a person to look at.</summary>
-        public static string Capture(MainWindow window, string name)
+        public static string Capture(Window window, string name)
         {
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             Dispatcher.UIThread.RunJobs();
