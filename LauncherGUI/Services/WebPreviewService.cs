@@ -132,7 +132,7 @@ namespace LauncherGUI.Services
             title = meta.GetValueOrDefault("og:title") ?? (titleMatch.Success ? WebUtility.HtmlDecode(titleMatch.Groups[1].Value).Trim() : null);
             description = meta.GetValueOrDefault("og:description") ?? meta.GetValueOrDefault("description") ?? meta.GetValueOrDefault("twitter:description");
             string? image = meta.GetValueOrDefault("og:image") ?? meta.GetValueOrDefault("og:image:url") ?? meta.GetValueOrDefault("twitter:image");
-            imageUrl = image != null && Uri.TryCreate(pageUrl, image, out Uri? resolvedImage) ? resolvedImage : null;
+            imageUrl = image != null ? Fetchable(pageUrl, image) : null;
 
             iconUrl = null;
             int bestScore = -1;
@@ -144,13 +144,17 @@ namespace LauncherGUI.Services
                     continue;
                 // Prefer the large touch icons, which look better scaled down than a 16-pixel favicon looks scaled up.
                 int score = relation.Contains("apple-touch-icon") ? 3 : relation.Contains("shortcut") ? 1 : 2;
-                if (score > bestScore && Uri.TryCreate(pageUrl, WebUtility.HtmlDecode(reference), out Uri? resolvedIcon))
+                if (score > bestScore && Fetchable(pageUrl, WebUtility.HtmlDecode(reference)) is Uri resolvedIcon)
                 {
                     iconUrl = resolvedIcon;
                     bestScore = score;
                 }
             }
         }
+
+        /// <summary>The address a page refers to, or null when it is not one that can be fetched: pages write icons into themselves as "data:" addresses, often an empty one to say they have none, and HttpClient throws on those.</summary>
+        private static Uri? Fetchable(Uri pageUrl, string reference)
+            => Uri.TryCreate(pageUrl, reference, out Uri? resolved) && (resolved.Scheme == Uri.UriSchemeHttp || resolved.Scheme == Uri.UriSchemeHttps) ? resolved : null;
 
         private async Task<byte[]?> TryDownloadAsync(Uri url)
         {

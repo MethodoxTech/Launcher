@@ -19,6 +19,17 @@ namespace LauncherGUITests
         }
 
         [Fact]
+        public void AnIconOrPictureWrittenIntoThePageDoesNotStopThePreview()
+        {
+            // example.com's own head: an empty "data:" icon, which HttpClient refuses with an exception rather than a failed response.
+            const string html = "<html><head><link rel=icon href=data:,><title>Example Domain</title><meta property='og:image' content='data:image/png;base64,AAAA'></head></html>";
+            WebPreviewService.ParsePage(html, new Uri("https://example.com/"), out string? title, out _, out Uri? image, out Uri? icon);
+            Assert.Equal("Example Domain", title);
+            Assert.Null(image);
+            Assert.Null(icon);
+        }
+
+        [Fact]
         public async Task ItFetchesAPreviewOnceAndKeepsIt()
         {
             TcpListener probe = new(IPAddress.Loopback, 0);
