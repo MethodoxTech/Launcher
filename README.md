@@ -58,6 +58,7 @@ The versioning applies to both BWD and Launcher program.
 * v0.3.0: Add Launcher GUI (search, thumbnails and previews, editing that keeps the file's comments and order, drag and drop); `lc --create` updates an existing entry instead of appending a second one, and `lc --gui` opens Launcher GUI; a line that is not "name: target" or a name defined twice is reported instead of stopping `lc`, and the first definition is used; a quoted target loses only its own pair of quotes, so a command's last quoted argument keeps its closing quote; (BWD) double-click and "Manage shortcuts" open Launcher GUI when it is installed beside it.
 * v0.4.0: (GUI) Launcher GUI draws itself with its own theme in place of Avalonia's Fluent theme, in light, dark or the system's choice, with an accent colour of your own; a Settings window (Ctrl+,) for theme, accent, density, zoom, targets under names, thumbnail size, name order, web previews, what happens after launching, asking before deleting and keeping on top; a picture of your own for any shortcut, kept by the GUI rather than in lc's file.
 * v0.4.1: (GUI) A website whose icon is written into the page itself is previewed instead of showing an error; a program's preview shows its maker whole, under a slightly smaller icon.
+* v0.4.2: Launcher GUI and Big White Dot are native programs, as `lc` already was, so they no longer bring a copy of .NET with them: the installer is smaller and both open sooner.
 
 ## Dated Notes
 

@@ -6,13 +6,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- LibraryImport and GeneratedComInterface, for the shell's thumbnails on Windows. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- One native executable, as lc is, so the installer does not carry the .NET runtime for it. -->
+    <PublishAot>true</PublishAot>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon>Assets\Icon.ico</ApplicationIcon>
     <AssemblyName>LauncherGUI</AssemblyName>
     <RootNamespace>LauncherGUI</RootNamespace>
     <Product>Launcher GUI</Product>
-    <Version>0.4.1</Version>
+    <Version>0.4.2</Version>
   </PropertyGroup>
 
   <ItemGroup>
