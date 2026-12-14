@@ -234,6 +234,9 @@ namespace LauncherGUI.Views
                 VerticalAlignment = VerticalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Center
             };
+            // The preview is a fixed height, so the icon gives up some of its own to the names under it.
+            if (details.Count != 0)
+                picture.MaxHeight = Math.Min(picture.MaxHeight, 140);
             card.Children.Add(picture);
             foreach (string detail in details)
             {
